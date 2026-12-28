@@ -102,7 +102,9 @@ services:
   # An OpenID provider to sign in with, for the tutorial alone: the realm below
   # (one client; alice@acme.test verified, bob@acme.test not verified,
   # carol@other.test outside the allowed domain; password <name>-password; fixed
-  # ids, so each person keeps their subject when Keycloak is recreated), and
+  # ids, so each person keeps their subject when Keycloak is recreated; the
+  # default roles, which an import leaves out and kubelatch needs to go on
+  # asking Keycloak about them), and
   # the console at http://127.0.0.1:8081 as admin / admin. It runs in
   # kubelatch's network (the net service), so http://127.0.0.1:8081 reaches it
   # from the browser and from kubelatch alike: the issuer has to be the same URL for both, and
@@ -155,11 +157,11 @@ configs:
           }
         ],
         "users": [
-          {"id": "00000000-0000-4000-8000-00000000a11c", "username": "alice", "enabled": true, "email": "alice@acme.test", "emailVerified": true, "firstName": "Alice", "lastName": "Acme",
+          {"id": "00000000-0000-4000-8000-00000000a11c", "username": "alice", "enabled": true, "realmRoles": ["default-roles-kubelatch"], "email": "alice@acme.test", "emailVerified": true, "firstName": "Alice", "lastName": "Acme",
            "credentials": [{"type": "password", "value": "alice-password", "temporary": false}]},
-          {"id": "00000000-0000-4000-8000-000000000b0b", "username": "bob", "enabled": true, "email": "bob@acme.test", "emailVerified": false, "firstName": "Bob", "lastName": "Acme",
+          {"id": "00000000-0000-4000-8000-000000000b0b", "username": "bob", "enabled": true, "realmRoles": ["default-roles-kubelatch"], "email": "bob@acme.test", "emailVerified": false, "firstName": "Bob", "lastName": "Acme",
            "credentials": [{"type": "password", "value": "bob-password", "temporary": false}]},
-          {"id": "00000000-0000-4000-8000-0000000ca201", "username": "carol", "enabled": true, "email": "carol@other.test", "emailVerified": true, "firstName": "Carol", "lastName": "Other",
+          {"id": "00000000-0000-4000-8000-0000000ca201", "username": "carol", "enabled": true, "realmRoles": ["default-roles-kubelatch"], "email": "carol@other.test", "emailVerified": true, "firstName": "Carol", "lastName": "Other",
            "credentials": [{"type": "password", "value": "carol-password", "temporary": false}]}
         ]
       }

@@ -4,7 +4,7 @@
 
 kubelatch gives people, CI pipelines and AI agents Kubernetes permissions with an end date, on the SSO you already have. Your cluster already knows who signs in; kubelatch adds the rest: how long each permission lasts, what it allows, and a record of every request to the API server. Permissions go by role: six system roles and, in Pro, custom roles you compose.
 
-Permissions carry an end date, 30 days unless you pick another in the web UI (where **Never** has to be chosen on purpose), and `cluster-admin` never lasts past 8 hours. Every credential belongs to someone, always expires, and stops working on the next request once revoked. Every request through kubelatch leaves one readable audit row, the same on every cloud, and people, pipelines and agents all come in through the same door. For now, the bindings your clusters already give your SSO's groups stay as they are; a kubelatch permission that makes someone a member of those groups for as long as it lasts is on the roadmap. It works the same on managed clusters (EKS, GKE, AKS) and self-managed ones (kubeadm, k3s, RKE2, Talos).
+Permissions carry an end date, 30 days unless you pick another in the web UI (where **Never** has to be chosen on purpose), and `cluster-admin` never lasts past 8 hours. Every credential belongs to someone, always expires, and stops working on the next request once revoked. Every request through kubelatch leaves one readable audit row, the same on every cloud, and people, pipelines and agents all come in through the same door. The bindings your clusters already give your SSO's groups stay as they are, and a kubelatch permission can make someone a member of those groups for as long as it lasts. It works the same on managed clusters (EKS, GKE, AKS) and self-managed ones (kubeadm, k3s, RKE2, Talos).
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
 
 **Status:** public preview. It works, but pieces are still missing (they're on the [roadmap](https://docs.kubelatch.com/roadmap/)), there's no stability commitment between versions yet, and only the latest release is supported.
 
-**Editions.** kubelatch is free for a small team: 2 clusters, 5 people, 24 hours of audit and the six system roles. Pro lifts those limits with a license key verified offline, priced per person at [kubelatch.com/pricing](https://kubelatch.com/pricing/), with a 30-day trial. See [Editions and license](https://docs.kubelatch.com/operate/editions/). What we commit to:
+**Editions.** kubelatch is free for a small team: 2 clusters, 5 people, 24 hours of audit and the six system roles. Pro lifts those limits and adds custom roles, access requests, rules per environment and more, with a license key verified offline, priced per person at [kubelatch.com/pricing](https://kubelatch.com/pricing/), with a 30-day trial. See [Editions and license](https://docs.kubelatch.com/operate/editions/). What we commit to:
 
 - What is in Free stays in Free; its limits only ever loosen.
 - No telemetry: the key is verified offline. The only call kubelatch makes to Picaporte Labs is the daily version check, which fetches a small JSON document, sends nothing and turns off with KUBELATCH_UPDATE_CHECK=false. Air-gapped installations work.
@@ -38,7 +38,7 @@ The `kubelatch` CLI (browser or device-code sign-in, a kubeconfig with an exec p
 
 ## Pricing
 
-Free for a small team: 2 clusters, 5 people, 24 hours of audit, the six system roles. Pro lifts the limits for $15 per person per month, billed yearly, and the first 30 days are free: [kubelatch.com/pricing](https://kubelatch.com/pricing/).
+Free for a small team: 2 clusters, 5 people, 24 hours of audit, the six system roles. Pro lifts the limits and adds what a larger organization needs, for $15 per person per month, billed yearly, and the first 30 days are free: [kubelatch.com/pricing](https://kubelatch.com/pricing/).
 
 ## In this repository
 

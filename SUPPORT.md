@@ -13,7 +13,7 @@ The Free edition has community support, here, without a commitment of response. 
 
 ## Before you ask
 
-- The manual answers most questions: <https://docs.kubelatch.com>. If you run kubelatch, start with [Troubleshooting](https://docs.kubelatch.com/operate/troubleshooting/); if you use a credential, with [If something fails](https://docs.kubelatch.com/use/troubleshooting/). Every message kubelatch returns is in [Errors](https://docs.kubelatch.com/reference/errors/).
+- The manual answers most questions: <https://docs.kubelatch.com>. If you run kubelatch, start with [Troubleshooting](https://docs.kubelatch.com/operate/troubleshooting/); if you use a credential, with [If something fails](https://docs.kubelatch.com/use/troubleshooting/). The messages you are most likely to meet are in [Errors](https://docs.kubelatch.com/reference/errors/).
 - Only the latest release is supported (the [EULA](LICENSE), section 8). On an older one, [upgrade](https://docs.kubelatch.com/operate/upgrade/) and check whether the problem remains; the [release notes](https://docs.kubelatch.com/releases/) say what each release changed.
 
 ## What to put in a bug report

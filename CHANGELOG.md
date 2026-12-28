@@ -2,6 +2,43 @@
 
 What changed in each kubelatch release, newest first, written for the people who run it. The same notes, also in Spanish, are at https://docs.kubelatch.com/releases/. Only the latest release is supported.
 
+## 0.68.0 (2026-12-28)
+
+### Before you upgrade
+
+- This release changes the database. Going back to the version before means restoring the backup taken before upgrading ([Upgrade kubelatch](https://docs.kubelatch.com/operate/upgrade/#upgrade-kubelatch)).
+- The tokens kubelatch uses on each cluster last 30 days and renew by themselves once you apply the bootstrap again; until then nothing changes. kubelatch then deletes the Secrets they came in, so a script that reads them has to apply the manifest first ([Tokens that expire](https://docs.kubelatch.com/operate/clusters/#tokens-that-expire)).
+
+### Security
+
+- **Low severity.** Somebody with an AI agent that asked to change many very large objects could make kubelatch run out of memory and restart when its requests were listed. The list no longer reads those objects; each request still shows its own.
+- **Low severity.** kubelatch is built with Go 1.26.12, which fixes four faults in Go's HTTP code (CVE-2026-97044, CVE-2026-97047, CVE-2026-97048 and CVE-2026-97053). None of them lets anyone into a cluster; upgrade at your next window.
+- **High severity. Upgrade now.** Anyone who could reach kubelatch, without an account, could make it run out of memory and restart whenever somebody opened Audit. It gave access to nothing, but nobody works through it while it is down. The audit now cuts the longest texts of a request and says how much is missing.
+- **High severity. Upgrade now.** Anyone who could reach kubelatch, without an account, could take it down for a while: ten requests made it run out of memory and restart. It gave access to nothing, but nobody works through it while it is down.
+- **Medium severity.** Re-enrolling a cluster with new tokens now ends every earlier one. Until now many clusters gave back the same token, so a stolen one went on working. If you rotated a cluster's tokens after a leak, do it again ([Rotate the ServiceAccount tokens](https://docs.kubelatch.com/operate/clusters/#rotate-the-serviceaccount-tokens)).
+
+### New
+
+- A right password of a break-glass account that goes no further than the second factor now tells the administrators and the account itself, by e-mail and in the bell: somebody knows that password. Webhooks have an event for it: tick it in the ones you already have.
+- You can change the encryption key without enrolling clusters again: `KUBELATCH_ENCRYPTION_KEY_SECONDARY` opens what the old one sealed and `kubelatch-server reseal` seals it with the new one. The manual has the steps, and others for a key that leaked.
+- With `KUBELATCH_MAX_GRANT_TTL` you set the longest a new permission may last on the whole instance, however it is granted, and with `KUBELATCH_MAX_GRANT_TTL_BOT` a longer limit for bots. Permissions that already exist do not change ([A cap for the whole instance](https://docs.kubelatch.com/operate/permissions/#a-cap-for-the-whole-instance)).
+- Pro: a group can take its members from a group of your identity provider or from a GitHub team. People enter and leave with it, and a membership nobody confirms for 7 days ends. Set `OIDC_GROUPS_CLAIM` to use your provider's groups.
+- Disable someone in your OpenID Connect provider and their kubelatch access ends within about 15 minutes, live connections included. Sign in through the provider once for it to start. `OIDC_RECHECK_INTERVAL` changes the pace or turns it off.
+- An instance can demand its OpenID provider's second factor: with `OIDC_REQUIRED_AMR` or `OIDC_REQUIRED_ACR` set, nobody signs in through the provider, links their account or enrolls a cluster without it. First look in the audit log at what your provider already sends.
+- Accounts that sign in with a password can have a [second factor](https://docs.kubelatch.com/operate/second-factor/): a passkey or an authenticator app, with recovery codes. Set up your break-glass accounts today. With `KUBELATCH_REQUIRE_SECOND_FACTOR=true`, nobody signs in with a password alone.
+- A web session can last less than 12 hours ([`KUBELATCH_SESSION_TTL`](https://docs.kubelatch.com/reference/configuration/#kubelatch_session_ttl)) and close by itself when nobody uses it ([`KUBELATCH_SESSION_IDLE`](https://docs.kubelatch.com/reference/configuration/#kubelatch_session_idle)), with a warning a minute before. Nothing changes until you set them.
+
+### Changes
+
+- Changing your password no longer extends the web session you're in: it still ends 12 hours after you signed in. Giving the wrong current password five times in a row now locks the account for 15 minutes, as it does when you sign in.
+- An open `exec`, `logs -f` or `port-forward` is now closed when kubelatch has been unable to check the person's access for 5 minutes, as in a long database outage: nobody revoked meanwhile stays inside. A shorter failure closes nothing.
+
+### Fixes
+
+- A request that ends while the database is down now gets its status and its reason in the audit once the database is back. It used to stay without either for good.
+- On a cluster whose environment allows less than 8 hours, "Replace with an 8 h permission" revoked the permission and then could not grant the new one. The new permission now lasts what the environment allows, and the button says how long.
+- On a phone, when the tabs of a list take two rows, the second one no longer falls over the search field below.
+
 ## 0.67.0 (2026-11-27)
 
 ### Before you upgrade
