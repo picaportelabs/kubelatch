@@ -38,4 +38,4 @@ The Free edition has community support, here, without a commitment of response. 
 
 - **What you expected**, with a link to the page of the manual that says so.
 
-Before you paste anything, take out tokens (`klt_…`), kubeconfigs, passwords, `DATABASE_URL`, the encryption key and license keys.
+Before you paste anything, take out tokens (`klt_…`, `kld_…`), kubeconfigs, passwords, `DATABASE_URL`, the encryption key and license keys.

@@ -2,6 +2,57 @@
 
 What changed in each kubelatch release, newest first, written for the people who run it. The same notes, also in Spanish, are at https://docs.kubelatch.com/releases/. Only the latest release is supported.
 
+## 0.69.0 (2026-12-29)
+
+### Before you upgrade
+
+- This release changes the database. Going back to the version before means restoring the backup taken before upgrading ([Upgrade kubelatch](https://docs.kubelatch.com/operate/upgrade/#upgrade-kubelatch)).
+- kubelatch only speaks HTTP/1.1 now, also when it terminates TLS itself. If a proxy or a load balancer of yours speaks HTTP/2 to it, change that before upgrading ([Ingress](https://docs.kubelatch.com/operate/install/#ingress-alternative)). `kubectl`, browsers and the CLI adapt on their own.
+
+### Security
+
+- **Low severity.** With somebody's web sessions already closed, a CLI sign-in they had approved in the 10 minutes before still gave a token. Upgrade at your next window.
+- **Medium severity.** Whoever administers one cluster, writes in one that an agent reads, or has an agent of their own, could leave everybody without access to all of them. Upgrade.
+- **Medium severity.** An administrator whose account had been disabled, or whose role had been taken away, could still finish an action that they had begun before. Upgrade at your next window.
+- **High severity. Upgrade now.** Anyone who could reach kubelatch, without an account, could take it down with a few dozen connections that they left half way. It gave access to nothing, but nobody works through it while it is down.
+- **Low severity.** If a webhook's receiver answered with an error that repeated the address, **Deliveries** showed it whole to administrators, and in Slack and Teams the address is the credential. It no longer does, in older deliveries either. If any had failed, replace the address in the service that gave it.
+
+### New
+
+- **Access reviews (Pro).** Start one in **Access reviews**, once or every few months: the owners, or the administrators, say whether each permission is still needed. What nobody confirms by the date is taken away, and can be given back for 7 days. It ends in a signed report for the auditors.
+- **Permissions says who uses what (Pro).** Each one shows when it was last used, and two filters list the ones nobody has used in 90 days and the ones a smaller role would cover. Take them away or lower them, one or many.
+- **An administrator can have an end (Pro).** Name somebody administrator until a date, or let them ask for it when they need it: for 15 minutes to 8 hours, with a reason, and the others are told. Whoever has a date gets an e-mail a day before. **Always** stays as it was.
+- The audit goes to your own system by itself (Pro): every request and every change reach your webhook or your S3 bucket in under a minute, signed. Set [`KUBELATCH_AUDIT_WEBHOOK_URL`](https://docs.kubelatch.com/reference/configuration/#kubelatch_audit_webhook_url) or [`KUBELATCH_AUDIT_S3_BUCKET`](https://docs.kubelatch.com/reference/configuration/#kubelatch_audit_s3_bucket). There is also a CSV and a read-only token.
+- GitLab, Bitbucket, Azure DevOps, CircleCI, Buildkite and any platform that signs OpenID Connect tokens can now get a one-hour credential for their bot, as GitHub Actions does, with no token stored there. Add the issuer on the CI page.
+- kubelatch tells the administrators when a cluster no longer lets it look, for example because somebody took its permissions away, and when it can again: in the bell, by e-mail and, in Pro, in your webhooks once you tick the two new events.
+- An environment can ask people to confirm that it is them before something sensitive on its clusters, such as deleting, changing permissions, reading a Secret or going into a container (Pro). The error brings the link where they do it, with a passkey, their password or their identity provider.
+- From this version of the CLI on, a session is good only on the computer where it was opened: update kubelatch there and sign in again. My account lists your computers, a new one sends you an e-mail and, with Pro, an environment can take only the approved ones.
+- An environment can say which networks its clusters are reached from, for people and their agents, for bots or for CI (Pro). Before you save it you see who it would have stopped in the last seven days, and each request that it stops is in the audit.
+- A cluster's page shows who has privileged access around kubelatch: people, groups and ServiceAccounts, with the binding that gives it. The bell tells of each new one. With Pro, e-mail and webhook do too, and each one can be accepted with a reason.
+- **Critical changes can need two people (Pro).** With `KUBELATCH_ADMIN_FOUR_EYES=true`, naming an administrator, granting something privileged or giving yourself access waits until another administrator approves it.
+- The audit is sealed every minute (Pro): changing or deleting what is sealed leaves a trace that [`kubelatch-server audit verify`](https://docs.kubelatch.com/operate/audit/) finds, and an auditor can check it without kubelatch. The server's log keeps the last seal every hour: send it to another system.
+- An environment can ask for another person's approval before something sensitive on its clusters, such as deleting a namespace or changing permissions (Pro). Whoever runs the command asks for it with a reason and, once approved, it opens for a while to that session alone.
+- **Worth a look (Pro).** kubelatch tells administrators when a credential does what a copy of it would: a session in two places at once, a bot from a new network, many refusals, many Secrets, or somebody's first time inside production. It stops nothing. It's in **Audit**.
+
+### Changes
+
+- **Audit** says what changed when somebody saves a role, a registration rule, a domain's rule or what an environment gives without approval, and not only that it was saved.
+- Linking GitHub or your identity provider in **My account** asks you to confirm that it's you first, so that a copied session can't open another way in. If you have nothing to confirm with, link it within five minutes of signing in.
+- The chart's probes ask a port of their own, 8081, so a flood of connections doesn't make Kubernetes restart kubelatch. If you deploy it without the chart, set [`KUBELATCH_HEALTH_LISTEN`](https://docs.kubelatch.com/reference/configuration/#kubelatch_health_listen) and point your probes there.
+- The web interface loads faster, above all from far away: its files travel compressed, less than half of what they took, and the browser keeps them until the next version.
+
+### Fixes
+
+- `kubelatch login` waits for the approval in the browser for 10 minutes, as the page says. It gave up after 5, and approving later led nowhere.
+- Whoever a cluster lets act as its ServiceAccounts through constrained impersonation, on by default since Kubernetes 1.36, now counts as privileged: their permissions need an expiry of 8 hours at most. Revoke the ones that last longer and grant them again.
+- Pasting an expired license key over one still in force ended Pro at once. kubelatch now refuses it and keeps the key it has.
+- **Your connection**, on Home, no longer says that the CLI is not signed in once you have signed in with it.
+- On **Home**, "Ask for an extension" and "Issue a matching one" stay inside their day of **Your week** instead of running over the next one.
+- On OpenShift, reading the Secrets of an ImageStream (`imagestreams/secrets`) now counts as reading Secrets, so a permission that allows it needs an expiry of 8 hours at most. Revoke the longer ones and grant them again: until then, whoever has one may lose access to that cluster.
+- A binding with a NUL character in one of its names no longer keeps kubelatch from recording how its cluster is: the cluster's page shows it, with that character replaced.
+- The first time you open a page of the web, the focus goes to its title and a screen reader says it. Until now it said the title of the page you came from.
+- A confirmation taller than the window now scrolls. With a long list, such as when moving a cluster or removing somebody's permissions, its buttons could be left off the screen.
+
 ## 0.68.0 (2026-12-28)
 
 ### Before you upgrade

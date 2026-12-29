@@ -16,7 +16,7 @@ flowchart LR
 
 **Status:** public preview. It works, but pieces are still missing (they're on the [roadmap](https://docs.kubelatch.com/roadmap/)), there's no stability commitment between versions yet, and only the latest release is supported.
 
-**Editions.** kubelatch is free for a small team: 2 clusters, 5 people, 24 hours of audit and the six system roles. Pro lifts those limits and adds custom roles, access requests, rules per environment and more, with a license key verified offline, priced per person at [kubelatch.com/pricing](https://kubelatch.com/pricing/), with a 30-day trial. See [Editions and license](https://docs.kubelatch.com/operate/editions/). What we commit to:
+**Editions.** kubelatch is free for a small team: 2 clusters, 5 people, 24 hours of audit and the six system roles. Pro lifts those limits and adds custom roles, access requests and reviews, rules per environment, an audit that is sealed and sent to your own systems, and more, with a license key verified offline, priced per person at [kubelatch.com/pricing](https://kubelatch.com/pricing/), with a 30-day trial. See [Editions and license](https://docs.kubelatch.com/operate/editions/). What we commit to:
 
 - What is in Free stays in Free; its limits only ever loosen.
 - No telemetry: the key is verified offline. The only call kubelatch makes to Picaporte Labs is the daily version check, which fetches a small JSON document, sends nothing and turns off with KUBELATCH_UPDATE_CHECK=false. Air-gapped installations work.
