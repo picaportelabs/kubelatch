@@ -10,8 +10,8 @@
 #   kind create cluster --name kubelatch-tutorial --kubeconfig ./kind.kubeconfig
 #   docker compose up -d
 #
-# For trying kubelatch only: the encryption key is all zeros, the database
-# password is "kubelatch" and the certificate is self-signed. To install
+# For trying kubelatch only: the database password is "kubelatch" and the
+# certificate is self-signed. To install
 # kubelatch for real, use the Helm chart:
 #   https://docs.kubelatch.com/operate/install/
 name: kubelatch-tutorial
@@ -80,7 +80,9 @@ services:
         required: false
     environment:
       DATABASE_URL: postgres://kubelatch:kubelatch@postgres:5432/kubelatch?sslmode=disable
-      KUBELATCH_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      # What `head -c32 /dev/urandom | base64` prints; the tutorial leaves it
+      # in .env.
+      KUBELATCH_ENCRYPTION_KEY: ${KUBELATCH_ENCRYPTION_KEY:?put one in .env, as step 1 of the local tutorial does}
       KUBELATCH_LISTEN: :8443
       KUBELATCH_BASE_URL: https://localhost:8443
       KUBELATCH_TLS_CERT: /tls/server.crt
